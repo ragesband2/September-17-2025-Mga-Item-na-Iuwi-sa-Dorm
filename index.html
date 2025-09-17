@@ -1,0 +1,287 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dorm Items List</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .item-cell {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glow-effect {
+            animation: glow 2s infinite alternate ease-in-out;
+        }
+
+        @keyframes glow {
+            0% { 
+                filter: hue-rotate(0deg) saturate(1); 
+                box-shadow: 0 0 5px currentColor; 
+            }
+            33% { 
+                filter: hue-rotate(60deg) saturate(1.5); 
+                box-shadow: 0 0 15px currentColor; 
+            }
+            66% { 
+                filter: hue-rotate(120deg) saturate(1.2); 
+                box-shadow: 0 0 20px currentColor; 
+            }
+            100% { 
+                filter: hue-rotate(180deg) saturate(1); 
+                box-shadow: 0 0 25px currentColor; 
+            }
+        }
+
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-modal img {
+            max-width: 80%;
+            max-height: 80%;
+            border-radius: 8px;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            color: #ccc;
+        }
+
+        .speech-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #ff4444;
+            margin-left: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .speaking .speech-indicator {
+            opacity: 1;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Mga Item na Iuwi sa Dorm</h1>
+        
+        <table id="itemsTable">
+            <thead>
+                <tr>
+                    <th>Item Name</th>
+                    <th>Description</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Items will be populated by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="image-modal">
+        <span class="close-btn">&times;</span>
+        <img id="modalImage" src="" alt="">
+    </div>
+
+    <script>
+        // Item data
+        const items = [
+            { name: "levothyroxine", description: "Medication for thyroid issues", image: "https://picsum.photos/seed/levothyroxine/300/200.jpg" },
+            { name: "dermatix ultra", description: "Scar treatment cream", image: "https://picsum.photos/seed/dermatix/300/200.jpg" },
+            { name: "iphone charger", description: "Charger for iPhone devices", image: "https://picsum.photos/seed/iphonecharger/300/200.jpg" },
+            { name: "3 vivo phones", description: "Three Vivo smartphones", image: "https://picsum.photos/seed/vivophones/300/200.jpg" },
+            { name: "mini fan", description: "Small portable fan", image: "https://picsum.photos/seed/minifan/300/200.jpg" },
+            { name: "monopod", description: "Camera monopod for photography", image: "https://picsum.photos/seed/monopod/300/200.jpg" },
+            { name: "keyboard", description: "Computer keyboard", image: "https://picsum.photos/seed/keyboard/300/200.jpg" },
+            { name: "wallets", description: "Multiple wallets", image: "https://picsum.photos/seed/wallets/300/200.jpg" },
+            { name: "calmatrix", description: "Calcium supplement", image: "https://picsum.photos/seed/calmatrix/300/200.jpg" },
+            { name: "ascorbic acid c", description: "Vitamin C supplement", image: "https://picsum.photos/seed/ascorbicacid/300/200.jpg" },
+            { name: "vix vaporub", description: "Topical ointment for colds", image: "https://picsum.photos/seed/vixvaporub/300/200.jpg" },
+            { name: "mga gamot na meds", description: "Various medications", image: "https://picsum.photos/seed/medications/300/200.jpg" },
+            { name: "android charger", description: "Charger for Android devices", image: "https://picsum.photos/seed/androidcharger/300/200.jpg" },
+            { name: "iphone", description: "Apple iPhone smartphone", image: "https://picsum.photos/seed/iphone/300/200.jpg" },
+            { name: "globe router", description: "Internet router", image: "https://picsum.photos/seed/globerouter/300/200.jpg" },
+            { name: "1 silver ex shades", description: "Silver eyeglasses", image: "https://picsum.photos/seed/silvershades/300/200.jpg" },
+            { name: "2 mouses", description: "Two computer mice", image: "https://picsum.photos/seed/mouses/300/200.jpg" },
+            { name: "pencil case", description: "Container for pencils/pens", image: "https://picsum.photos/seed/pencilcase/300/200.jpg" },
+            { name: "folic acid", description: "Folate supplement", image: "https://picsum.photos/seed/folicacid/300/200.jpg" },
+            { name: "symbicort rapihaler", description: "Asthma inhaler medication", image: "https://picsum.photos/seed/symbicort/300/200.jpg" },
+            { name: "tiger balm", description: "Pain relief ointment", image: "https://picsum.photos/seed/tigerbalm/300/200.jpg" },
+            { name: "charger type c", description: "USB-C charger", image: "https://picsum.photos/seed/typeccharger/300/200.jpg" },
+            { name: "adaptor", description: "Electrical adapter", image: "https://picsum.photos/seed/adaptor/300/200.jpg" },
+            { name: "miniso earphones", description: "Earphones from Miniso brand", image: "https://picsum.photos/seed/minisoearphones/300/200.jpg" },
+            { name: "brown hat", description: "Brown colored hat", image: "https://picsum.photos/seed/brownhat/300/200.jpg" },
+            { name: "macbook", description: "Apple MacBook laptop", image: "https://picsum.photos/seed/macbook/300/200.jpg" },
+            { name: "keys", description: "House/room keys", image: "https://picsum.photos/seed/keys/300/200.jpg" },
+            { name: "charger from mac", description: "Mac device charger", image: "https://picsum.photos/seed/maccharger/300/200.jpg" }
+        ];
+
+        // Populate table
+        function populateTable() {
+            const tbody = document.querySelector('#itemsTable tbody');
+            tbody.innerHTML = '';
+            
+            items.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="item-cell">${item.name}<span class="speech-indicator"></span></td>
+                    <td>${item.description}</td>
+                    <td><button class="view-image-btn">View Image</button></td>
+                `;
+                
+                // Add click event for the entire row
+                row.addEventListener('click', () => handleItemClick(item));
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Handle item click
+        function handleItemClick(item) {
+            // Add glow effect
+            const cells = document.querySelectorAll('.item-cell');
+            cells.forEach(cell => cell.classList.remove('glow-effect'));
+            
+            // Find the clicked cell and add glow effect
+            const clickedCell = Array.from(cells).find(cell => cell.textContent.includes(item.name));
+            if (clickedCell) {
+                clickedCell.classList.add('glow-effect');
+                
+                // Speak the item name
+                speakText(item.name);
+                
+                // Show image after a short delay
+                setTimeout(() => {
+                    showModal(item.image, item.name);
+                }, 500);
+            }
+        }
+
+        // Show modal with image
+        function showModal(imageSrc, itemName) {
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            
+            modalImg.src = imageSrc;
+            modal.style.display = 'flex';
+            
+            // Close modal when clicking close button
+            const closeBtn = document.querySelector('.close-btn');
+            closeBtn.onclick = function() {
+                modal.style.display = 'none';
+            };
+            
+            // Close modal when clicking outside the image
+            window.onclick = function(event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            };
+        }
+
+        // Text-to-speech function
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                
+                // Add visual indicator while speaking
+                const cells = document.querySelectorAll('.item-cell');
+                const clickedCell = Array.from(cells).find(cell => cell.textContent.includes(text));
+                if (clickedCell) {
+                    clickedCell.parentElement.classList.add('speaking');
+                    
+                    utterance.onend = function() {
+                        clickedCell.parentElement.classList.remove('speaking');
+                    };
+                }
+                
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Initialize the table
+        populateTable();
+    </script>
+</body>
+</html>
